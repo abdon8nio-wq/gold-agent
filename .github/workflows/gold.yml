@@ -1,0 +1,46 @@
+name: gold
+on:
+  schedule:
+    - cron: "*/5 6-16 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      status:
+        description: "Send CURRENT STATUS now"
+        type: boolean
+        default: false
+      summary:
+        description: "Send daily summary"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gold
+  cancel-in-progress: false
+
+jobs:
+  gold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python gold_agent.py $STATUS $SUMMARY
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
+          OANDA_TOKEN: ${{ secrets.OANDA_TOKEN }}
+          GOLD_PROVIDER: ${{ vars.GOLD_PROVIDER || 'twelvedata' }}
+          STATUS: ${{ inputs.status && '--status' || '' }}
+          SUMMARY: ${{ inputs.summary && '--summary' || '' }}
+      - name: Save state
+        run: |
+          git config user.name "gold-bot"
+          git config user.email "gold-bot@users.noreply.github.com"
+          for f in gold_state.json gold_trades.csv gold_news_cache.json; do [ -f "$f" ] && git add "$f"; done
+          git diff --staged --quiet || (git commit -m "gold state" && git pull --rebase && git push)
