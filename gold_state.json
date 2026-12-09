@@ -1,12 +1,12 @@
 {
- "day": "2026-12-08",
+ "day": "2026-12-09",
  "daily_r": 0.0,
  "stopped": false,
  "trade_no": 0,
  "cum_r": 0.0,
  "open": null,
  "status_day": "2026-12-04",
- "summary_day": "2026-12-08",
+ "summary_day": "2026-12-09",
  "unverified_ts": 0,
  "used_sweeps": [],
  "trades_today": []
